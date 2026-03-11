@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-StoreX - Welcome</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 h-screen flex justify-center items-center font-sans">
+    
+    <div class="bg-white p-10 rounded-xl shadow-xl border border-gray-100 text-center max-w-md w-full">
+        <!-- Optional Icon element for nicer minimal UI -->
+        <div class="mb-6 mx-auto bg-[#029fae]/10 w-16 h-16 rounded-full flex items-center justify-center">
+            <svg class="w-8 h-8 text-[#029fae]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">Welcome, <span class="text-[#029fae]">{{ username }}</span>!</h1>
+        <p class="text-gray-500 mb-8 text-sm">You have successfully logged into the E-StoreX application.</p>
+        
+        <a href="{{ url_for('logout') }}" 
+           class="inline-block w-full bg-[#029fae] hover:bg-[#028895] text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:ring-4 focus:ring-[#029fae]/50 transition duration-300 transform hover:-translate-y-0.5 shadow-md hover:shadow-lg">
+            Logout
+        </a>
+    </div>
+
+</body>
+</html>
