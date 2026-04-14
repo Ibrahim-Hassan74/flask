@@ -6,6 +6,8 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from functools import wraps
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 app = Flask(__name__)
 load_dotenv()
@@ -28,6 +30,14 @@ def admin_required(f):
             return "Forbidden", 403
         return f(*args, **kwargs)
     return decorated_function
+
+limiter = Limiter(
+    app=app,
+    key_func=get_remote_address,
+    default_limits=["200 per day", "50 per hour"]
+)
+
+
 class User(db.Model, UserMixin):
     __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
@@ -42,6 +52,7 @@ class User(db.Model, UserMixin):
         return check_password_hash(self.password_hash, password)
 
 @login_manager.user_loader
+@limiter.limit("5 per minute")
 def load_user(user_id):
     return User.query.get(int(user_id))
 
@@ -57,16 +68,29 @@ def seed_admin():
         admin_user.set_password(admin_password)
         db.session.add(admin_user)
         db.session.commit()
+    user_username = os.getenv('USER_USERNAME')
+    user_password = os.getenv('USER_PASSWORD')
+    if not user_username or not user_password:
+        return
+    existing_user = User.query.filter_by(username=user_username).first()
+    if not existing_user:
+        test_user = User(username=user_username, role='user')
+        test_user.set_password(user_password)
+        db.session.add(test_user)
+        db.session.commit()
+
 
 # Ensure tables exist and admin is seeded
 with app.app_context():
     db.create_all()
     seed_admin()
 @app.route('/')
+@limiter.limit("5 per minute")
 def index():
     return redirect(url_for('login'))
 
 @app.route('/login', methods=['GET', 'POST'])
+@limiter.limit("5 per minute")
 def login():
     if current_user.is_authenticated:
         return redirect(url_for('welcome'))
@@ -87,11 +111,13 @@ def login():
 
 @app.route('/welcome')
 @login_required
+@limiter.limit("5 per minute")
 def welcome():
     return render_template('welcome.html', username=current_user.username)
 
 @app.route('/logout')
 @login_required
+@limiter.limit("5 per minute")
 def logout():
     logout_user()
     return redirect(url_for('login'))
@@ -99,17 +125,20 @@ def logout():
 # Admin routes
 @app.route('/admin')
 @admin_required
+@limiter.limit("5 per minute")
 def admin_dashboard():
     return render_template('admin/dashboard.html')
 
 @app.route('/admin/users')
 @admin_required
+@limiter.limit("5 per minute")
 def admin_users():
     users = User.query.all()
     return render_template('admin/users.html', users=users)
 
 @app.route('/admin/products')
 @admin_required
+@limiter.limit("5 per minute")
 def admin_products():
     return render_template('admin/products.html')
 if __name__ == '__main__':
