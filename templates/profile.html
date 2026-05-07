@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - E-StoreX{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-6">
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-sm uppercase tracking-[0.2em] text-gray-400">Profile</p>
+                <h1 class="text-3xl font-bold text-gray-900">{{ user.username }}</h1>
+            </div>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold {% if user.is_admin %}bg-purple-100 text-purple-800{% else %}bg-green-100 text-green-800{% endif %}">
+                {{ 'Admin' if user.is_admin else 'User' }}
+            </span>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+                <p class="text-sm text-gray-500">User ID</p>
+                <p class="mt-1 text-lg font-semibold text-gray-900">#{{ user.id }}</p>
+            </div>
+            <div class="rounded-xl bg-gray-50 border border-gray-100 p-4">
+                <p class="text-sm text-gray-500">Role</p>
+                <p class="mt-1 text-lg font-semibold text-gray-900">{{ user.role }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
